@@ -1422,15 +1422,15 @@ export async function clickTab(tabId: string, tabState: TabState, params: { ref?
 	return withTabLock(tabId, async () => {
 		try {
 			const clickPoint = async ({ x, y }: { x: number; y: number }): Promise<void> => {
-			await tabState.page.mouse.move(x, y);
-			await tabState.page.waitForTimeout(50);
+				await tabState.page.mouse.move(x, y);
+				await tabState.page.waitForTimeout(50);
 
-			await tabState.page.mouse.down();
-			await tabState.page.waitForTimeout(50);
-			await tabState.page.mouse.up();
+				await tabState.page.mouse.down();
+				await tabState.page.waitForTimeout(50);
+				await tabState.page.mouse.up();
 
-			log('info', 'mouse sequence dispatched', { x: x.toFixed(0), y: y.toFixed(0) });
-		};
+				log('info', 'mouse sequence dispatched', { x: x.toFixed(0), y: y.toFixed(0) });
+			};
 
 			const dispatchMouseSequence = async (locator: Locator): Promise<void> => {
 				const box = await locator.boundingBox();
