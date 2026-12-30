@@ -59,6 +59,8 @@ POST /tabs/:tabId/click
 {"userId": "agent1", "ref": "e1"}
 # Or CSS selector:
 {"userId": "agent1", "selector": "button.submit"}
+# Or a point of the viewport, in CSS pixels:
+{"userId": "agent1", "coordinates": {"x": 120, "y": 80}}
 ```
 
 ### Type Text

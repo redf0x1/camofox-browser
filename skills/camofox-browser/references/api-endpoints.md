@@ -108,7 +108,8 @@ Body: `{ userId, timeout?, waitForNetwork? }`
 Auth: bearer required when `CAMOFOX_API_KEY` is set
 
 ### 10. `POST /tabs/:tabId/click`
-Body: `{ userId, ref? , selector? }`
+Body: `{ userId, ref? , selector?, coordinates?: { x, y } }`
+`coordinates` are CSS pixels from the top left of the viewport, used when there is no `ref` or `selector`.
 Response may include recent downloads metadata when click triggers download.
 Auth: bearer required when `CAMOFOX_API_KEY` is set
 

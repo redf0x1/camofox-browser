@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `POST /tabs/:tabId/click` accepts viewport `coordinates` (`{ x, y }`) for targets that have no ref or selector, such as a canvas.
+
 ## [2.5.0] - 2026-11-06
 
 - Add opt-in, bounded network metadata capture from first navigation, explicit session tab enrollment, paginated request inspection, and sanitized HAR 1.2 export. Add opt-in bounded text response bodies, exact-match abort, and static mocks for fetch/XHR.

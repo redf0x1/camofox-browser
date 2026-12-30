@@ -106,6 +106,36 @@ describe('Form Submission', () => {
     }
   });
   
+  test('click on coordinates', async () => {
+    const client = createClient(serverUrl);
+    
+    try {
+      const { tabId } = await client.createTab(`${testSiteUrl}/canvas`);
+      
+      await client.click(tabId, { coordinates: { x: 120, y: 80 } });
+      
+      const snapshot = await client.waitForSnapshotContains(tabId, 'Clicked at');
+      expect(snapshot.snapshot).toContain('Clicked at 120,80 trusted true');
+    } finally {
+      await client.cleanup();
+    }
+  });
+  
+  test('click rejects invalid coordinates', async () => {
+    const client = createClient(serverUrl);
+    
+    try {
+      const { tabId } = await client.createTab(`${testSiteUrl}/canvas`);
+      
+      for (const coordinates of [{ x: 10 }, { x: '10', y: 20 }, { x: -1, y: 20 }, 'here']) {
+        await expect(client.click(tabId, { coordinates })).rejects.toMatchObject({ status: 400 });
+      }
+      await expect(client.click(tabId, {})).rejects.toMatchObject({ status: 400 });
+    } finally {
+      await client.cleanup();
+    }
+  });
+  
   test('click link to navigate', async () => {
     const client = createClient(serverUrl);
     

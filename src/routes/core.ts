@@ -844,21 +844,21 @@ router.post('/tabs/:tabId/wait', async (req: Request<{ tabId: string }, unknown,
 });
 
 // Click
-router.post('/tabs/:tabId/click', async (req: Request<{ tabId: string }, unknown, { userId?: unknown; ref?: string; selector?: string }>, res: Response) => {
+router.post('/tabs/:tabId/click', async (req: Request<{ tabId: string }, unknown, { userId?: unknown; ref?: string; selector?: string; coordinates?: unknown }>, res: Response) => {
 	const tabId = req.params.tabId;
 	try {
 		if (CONFIG.apiKey && !isAuthorizedWithApiKey(req, CONFIG.apiKey)) {
 			return res.status(403).json({ error: 'Forbidden' });
 		}
 
-		const { userId, ref, selector } = req.body;
+		const { userId, ref, selector, coordinates } = req.body;
 		if (!userId) return res.status(400).json({ error: 'userId required' });
 		const found = findTabById(tabId, userId);
 		if (!found) return res.status(404).json({ error: 'Tab not found' });
 		const { tabState } = found;
 		tabState.toolCalls++;
 		const result = await withUserLimit(String(userId), CONFIG.maxConcurrentPerUser, () =>
-			withTimeout(clickTab(tabId, tabState, { ref, selector }), CONFIG.handlerTimeoutMs, 'click'),
+			withTimeout(clickTab(tabId, tabState, { ref, selector, coordinates }), CONFIG.handlerTimeoutMs, 'click'),
 		);
 		const responseObj: Record<string, unknown> = { ...result };
 		const recentDownloads = getRecentDownloads(tabId, 2000);

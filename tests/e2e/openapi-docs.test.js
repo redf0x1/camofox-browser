@@ -339,11 +339,11 @@ describe('OpenAPI/Docs Endpoints', () => {
       expect(navigateDesc).toContain('Either url or macro is required');
       expect(navigateSchema.anyOf).toEqual([{ required: ['url'] }, { required: ['macro'] }]);
       
-      // POST /tabs/{tabId}/click requires either ref or selector
+      // POST /tabs/{tabId}/click requires ref, selector or coordinates
       const clickSchema = spec.paths['/tabs/{tabId}/click'].post.requestBody.content['application/json'].schema;
       const clickDesc = spec.paths['/tabs/{tabId}/click'].post.description;
-      expect(clickDesc).toContain('Either ref or selector is required');
-      expect(clickSchema.anyOf).toEqual([{ required: ['ref'] }, { required: ['selector'] }]);
+      expect(clickDesc).toContain('One of them is required');
+      expect(clickSchema.anyOf).toEqual([{ required: ['ref'] }, { required: ['selector'] }, { required: ['coordinates'] }]);
       
       // POST /navigate (OpenClaw) requires either url or macro
       const openclawNavSchema = spec.paths['/navigate'].post.requestBody.content['application/json'].schema;

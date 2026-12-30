@@ -202,6 +202,24 @@ function createTestApp() {
     `);
   });
 
+  // A canvas has no element to target inside it: only a point can be clicked.
+  app.get('/canvas', (_req, res) => {
+    res.send(`
+      <!DOCTYPE html>
+      <html><head><title>Canvas Test</title></head>
+      <body style="margin:0">
+        <canvas id="board" width="300" height="200"></canvas>
+        <div id="result"></div>
+        <script>
+          document.getElementById('board').addEventListener('click', (event) => {
+            document.getElementById('result').textContent =
+              'Clicked at ' + event.clientX + ',' + event.clientY + ' trusted ' + event.isTrusted;
+          });
+        </script>
+      </body></html>
+    `);
+  });
+
   app.get('/select-redirect', (_req, res) => {
     res.send(`
       <!DOCTYPE html>
