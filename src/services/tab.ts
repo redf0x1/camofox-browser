@@ -1400,23 +1400,28 @@ export function buildSnapshotPayload(
 	};
 }
 
-export async function clickTab(tabId: string, tabState: TabState, params: { ref?: string; selector?: string }): Promise<{ ok: true; url: string }>{
-	const { ref, selector } = params;
-	if (!ref && !selector) {
-		const err = new Error('ref or selector required');
+function parseClickCoordinates(coordinates: unknown): { x: number; y: number } {
+	const { x, y } = (coordinates ?? {}) as { x?: unknown; y?: unknown };
+	if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0) {
+		const err = new Error('coordinates must have non-negative numeric x and y');
 		(err as Error & { statusCode?: number }).statusCode = 400;
 		throw err;
 	}
+	return { x, y };
+}
+
+export async function clickTab(tabId: string, tabState: TabState, params: { ref?: string; selector?: string; coordinates?: unknown }): Promise<{ ok: true; url: string }>{
+	const { ref, selector, coordinates } = params;
+	if (!ref && !selector && !coordinates) {
+		const err = new Error('ref, selector, or coordinates required');
+		(err as Error & { statusCode?: number }).statusCode = 400;
+		throw err;
+	}
+	const point = ref || selector ? undefined : parseClickCoordinates(coordinates);
 
 	return withTabLock(tabId, async () => {
 		try {
-			const dispatchMouseSequence = async (locator: Locator): Promise<void> => {
-			const box = await locator.boundingBox();
-			if (!box) throw new Error('Element not visible (no bounding box)');
-
-			const x = box.x + box.width / 2;
-			const y = box.y + box.height / 2;
-
+			const clickPoint = async ({ x, y }: { x: number; y: number }): Promise<void> => {
 			await tabState.page.mouse.move(x, y);
 			await tabState.page.waitForTimeout(50);
 
@@ -1426,6 +1431,12 @@ export async function clickTab(tabId: string, tabState: TabState, params: { ref?
 
 			log('info', 'mouse sequence dispatched', { x: x.toFixed(0), y: y.toFixed(0) });
 		};
+
+			const dispatchMouseSequence = async (locator: Locator): Promise<void> => {
+				const box = await locator.boundingBox();
+				if (!box) throw new Error('Element not visible (no bounding box)');
+				await clickPoint({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+			};
 
 			const doClick = async (locatorOrSelector: Locator | string, isLocator: boolean): Promise<void> => {
 				const locator = isLocator ? (locatorOrSelector as Locator) : tabState.page.locator(locatorOrSelector as string);
@@ -1452,7 +1463,9 @@ export async function clickTab(tabId: string, tabState: TabState, params: { ref?
 			};
 
 			await withBlockedNavigationTracking(tabState.page, async () => {
-				if (ref) {
+				if (point) {
+					await clickPoint(point);
+				} else if (ref) {
 					const locator = await refToLocator(tabState.page, ref, tabState.refs);
 					if (!locator) {
 						const maxRef = tabState.refs.size > 0 ? `e${tabState.refs.size}` : 'none';

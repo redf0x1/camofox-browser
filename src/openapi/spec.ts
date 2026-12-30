@@ -347,7 +347,7 @@ export function buildOpenapiSpec(serverUrl = '.'): OpenAPIV3_1.Document {
 		'/tabs/{tabId}/click': {
 			post: {
 				summary: 'Click element',
-				description: 'Click an element by ref or selector. Either ref or selector is required.',
+				description: 'Click an element by ref or selector, or a point of the viewport by coordinates. One of them is required; ref and selector take precedence over coordinates.',
 				tags: ['Core'],
 				security: [{ bearerAuth: [] }],
 				parameters: [
@@ -368,11 +368,21 @@ export function buildOpenapiSpec(serverUrl = '.'): OpenAPIV3_1.Document {
 									userId: { type: 'string' },
 									ref: { type: 'string' },
 									selector: { type: 'string' },
+									coordinates: {
+										type: 'object',
+										description: 'CSS pixels from the top left of the viewport',
+										properties: {
+											x: { type: 'number', minimum: 0 },
+											y: { type: 'number', minimum: 0 },
+										},
+										required: ['x', 'y'],
+									},
 								},
 								required: ['userId'],
 								anyOf: [
 									{ required: ['ref'] },
 									{ required: ['selector'] },
+									{ required: ['coordinates'] },
 								],
 							},
 						},
